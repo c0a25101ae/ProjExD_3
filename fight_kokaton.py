@@ -164,6 +164,37 @@ class Score:
         )
         screen.blit(self.img, self.rct)
 
+class Explosion:
+    """
+    爆弾の爆発エフェクトに関するクラス
+    """
+    def __init__(self, bomb: Bomb, life: int):
+        """
+        爆発画像Surfaceを生成する
+        引数1 bomb：爆発した爆弾
+        引数2 life：爆発エフェクトの表示時間
+        """
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [
+            img,
+            pg.transform.flip(img, True, True)
+        ]
+        self.rct = img.get_rect()
+        self.rct.center = bomb.rct.center
+        self.life = life
+
+    def update(self, screen: pg.Surface):
+        """
+        爆発エフェクトを画面に表示する
+        引数 screen：画面Surface
+        """
+        self.life -= 1
+        if self.life > 0:
+            screen.blit(
+                self.imgs[(self.life // 5) % 2],
+                self.rct
+            )
+
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
@@ -172,6 +203,7 @@ def main():
     bird = Bird((300, 200))
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMB)]
     beams = []
+    explosions = []
     score = Score()
     clock = pg.time.Clock()
     tmr = 0
@@ -201,6 +233,7 @@ def main():
             for j, beam in enumerate(beams):
                 if beam is not None:
                     if beam.rct.colliderect(bomb.rct):
+                        explosions.append(Explosion(bomb, 30))
                         beams[j] = None
                         bombs[i] = None
                         score.score += 1
@@ -213,8 +246,10 @@ def main():
         beams = [beam for beam in beams if beam is not None]
 
         # 画面外のビームを削除
-        beams = [beam for beam in beams
-                 if check_bound(beam.rct) == (True, True)]
+        beams = [beam for beam in beams if check_bound(beam.rct) == (True, True)]
+
+        # 表示時間が終了した爆発エフェクトを削除
+        explosions = [exp for exp in explosions if exp.life > 0]
 
         # 各オブジェクトの更新
         key_lst = pg.key.get_pressed()
@@ -225,6 +260,9 @@ def main():
 
         for bomb in bombs:
             bomb.update(screen)
+
+        for exp in explosions:
+            exp.update(screen)
 
         score.update(screen)
         pg.display.update()
