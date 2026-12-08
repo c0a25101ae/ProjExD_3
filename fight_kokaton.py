@@ -211,7 +211,6 @@ def main():
     explosions = []
     score = Score()
     clock = pg.time.Clock()
-    tmr = 0
 
     while True:
         for event in pg.event.get():
@@ -222,7 +221,6 @@ def main():
 
         screen.blit(bg_img, [0, 0])
 
-        # こうかとんと爆弾の衝突判定
         for bomb in bombs:
             if bird.rct.colliderect(bomb.rct):
                 bird.change_img(8, screen)
@@ -246,17 +244,13 @@ def main():
                         pg.display.update()
                         break
 
-        # 消滅した爆弾とビームを削除
         bombs = [bomb for bomb in bombs if bomb is not None]
         beams = [beam for beam in beams if beam is not None]
 
-        # 画面外のビームを削除
         beams = [beam for beam in beams if check_bound(beam.rct) == (True, True)]
 
-        # 表示時間が終了した爆発エフェクトを削除
         explosions = [exp for exp in explosions if exp.life > 0]
 
-        # 各オブジェクトの更新
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
 
