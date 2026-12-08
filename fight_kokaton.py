@@ -8,7 +8,7 @@ import pygame as pg
 
 WIDTH = 1100  # ゲームウィンドウの幅
 HEIGHT = 650  # ゲームウィンドウの高さ
-NUM_OF_BOMB = 5 
+NUM_OF_BOMB = 5
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -265,7 +265,6 @@ def main():
 
         score.update(screen)
         pg.display.update()
-        tmr += 1
         clock.tick(50)
 
 
